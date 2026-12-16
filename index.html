@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>DEADLINE: SECTOR 09 — Tactical 3D Extraction Shooter</title>
+  <link rel="preload" as="image" href="/textures/key_art.jpg" fetchpriority="high">
+  <link rel="stylesheet" href="/src/styles/main.css">
+</head>
+<body>
+  <!-- 3D WebGL Raid Viewport -->
+  <div id="game-viewport" class="viewport" aria-label="3D tactical combat viewport"></div>
+  <div id="damage-vignette" class="damage-vignette" aria-hidden="true"></div>
+  <div id="tactical-crosshair" class="crosshair" aria-hidden="true"></div>
+
+  <!-- HIDEOUT / STASH / TRADER HUB -->
+  <div id="hub-shell" class="hub-shell">
+    <img
+      src="/textures/key_art.jpg"
+      alt=""
+      class="hub-backdrop-art"
+      width="1376"
+      height="768"
+      fetchpriority="high"
+    >
+    <div class="hub-backdrop-scrim" aria-hidden="true"></div>
+
+    <header class="hub-header">
+      <div class="brand-cluster">
+        <span class="brand-badge">SECTOR 09 // QUARANTINE</span>
+        <h1 class="brand-title">DEADLINE: DEADLOCK AVENUE</h1>
+      </div>
+
+      <nav class="hub-tabs" aria-label="Hideout sections">
+        <button type="button" class="tab-btn is-active" data-tab="loadout">LOADOUT &amp; STASH</button>
+        <button type="button" class="tab-btn" data-tab="trader">BLACK MARKET</button>
+        <button type="button" class="tab-btn" data-tab="hideout">HIDEOUT</button>
+        <button type="button" class="tab-btn" data-tab="contracts">CONTRACTS &amp; LORE</button>
+      </nav>
+
+      <div class="operator-bar">
+        <div class="stat-pill">
+          <span class="stat-label">LVL</span>
+          <strong id="hub-level">1</strong>
+        </div>
+        <div class="stat-pill stat-pill--cash">
+          <span class="stat-label">CREDITS</span>
+          <strong id="hub-cash">₡2,500</strong>
+        </div>
+        <div class="stat-pill">
+          <span class="stat-label">EXTRACTS</span>
+          <strong id="hub-extracts">0/0</strong>
+        </div>
+        <button type="button" id="btn-hub-mute" class="icon-btn" aria-label="Toggle audio mute">SFX ON</button>
+        <button type="button" id="btn-hub-settings" class="icon-btn" aria-label="Open settings">SETTINGS</button>
+      </div>
+    </header>
+
+    <main id="hub-content" class="hub-main"></main>
+  </div>
+
+  <!-- IN-RAID TACTICAL HUD -->
+  <div id="raid-hud" class="raid-hud" hidden inert>
+    <!-- Top Left: Zone, Timer & Killfeed -->
+    <section class="hud-top-left" aria-label="Raid status">
+      <div class="hud-zone-card">
+        <div class="hud-zone-row">
+          <span class="live-dot" aria-hidden="true"></span>
+          <span id="hud-zone-name" class="hud-zone-name">DEADLOCK AVE — SOUTH INSERTION</span>
+        </div>
+        <div class="hud-meta-row">
+          <span>TIMER <strong id="hud-timer">10:00</strong></span>
+          <span>KILLS <strong id="hud-kills">0</strong></span>
+          <span>LOOT <strong id="hud-loot-val">₡0</strong></span>
+          <span class="extract-dist">EXTRACT <strong id="hud-extract-dist">--m</strong></span>
+        </div>
+      </div>
+      <ul id="hud-killfeed" class="killfeed" aria-live="polite"></ul>
+    </section>
+
+    <!-- Top Right: Live Tactical Radar -->
+    <aside class="hud-top-right" aria-label="Tactical radar">
+      <div class="radar-frame">
+        <canvas id="minimap-canvas" width="184" height="184"></canvas>
+        <div class="radar-legend">
+          <span class="leg leg--ext">EXTRACT</span>
+          <span class="leg leg--loot">LOOT</span>
+          <span class="leg leg--hostile">SHOTS</span>
+        </div>
+      </div>
+      <div class="hud-quick-controls">
+        <button type="button" id="btn-raid-bag" class="mini-hud-btn">[TAB] PACK (<span id="hud-pack-count">0/16</span>)</button>
+        <button type="button" id="btn-raid-pause" class="mini-hud-btn">[ESC] MENU</button>
+      </div>
+    </aside>
+
+    <!-- Center: Extraction Progress, Healing Channel & Interact Prompt -->
+    <div class="hud-center-stack">
+      <div id="hud-extract-banner" class="extract-banner" hidden>
+        <div class="extract-banner-title">EXTRACTING // <span id="hud-extract-name">NORTH TUNNEL</span></div>
+        <div class="progress-track">
+          <div id="hud-extract-bar" class="progress-fill progress-fill--emerald"></div>
+        </div>
+        <div class="extract-banner-sub">HOLD POSITION — HOSTILES CONVERGING</div>
+      </div>
+
+      <div id="hud-heal-banner" class="heal-banner" hidden>
+        <span id="hud-heal-label">APPLYING BANDAGE...</span>
+        <div class="progress-track">
+          <div id="hud-heal-bar" class="progress-fill progress-fill--cyan"></div>
+        </div>
+      </div>
+
+      <div id="hud-interact-prompt" class="interact-prompt" hidden></div>
+    </div>
+
+    <!-- Bottom Left: Operator Vitals & Quick Meds -->
+    <section class="hud-bottom-left" aria-label="Operator vitals">
+      <div class="vitals-panel">
+        <div class="status-badges">
+          <span id="badge-bleed" class="status-badge status-badge--bleed" hidden>BLEEDING [4]</span>
+          <span id="badge-stim" class="status-badge status-badge--stim" hidden>V-88 STIM ACTIVE</span>
+        </div>
+        <div class="bar-row">
+          <span class="bar-label">HP</span>
+          <div class="bar-track"><div id="bar-hp" class="bar-fill bar-fill--hp"></div></div>
+          <span id="val-hp" class="bar-val">100</span>
+        </div>
+        <div class="bar-row">
+          <span class="bar-label">ARM</span>
+          <div class="bar-track"><div id="bar-armor" class="bar-fill bar-fill--armor"></div></div>
+          <span id="val-armor" class="bar-val">60</span>
+        </div>
+        <div class="bar-row">
+          <span class="bar-label">STM</span>
+          <div class="bar-track"><div id="bar-stamina" class="bar-fill bar-fill--stamina"></div></div>
+          <span id="val-stamina" class="bar-val">100</span>
+        </div>
+      </div>
+
+      <div class="quickbar" aria-label="Quick tactical consumables">
+        <div class="qslot"><kbd>4</kbd><span>BANDAGE</span><strong id="q-bandages">0</strong></div>
+        <div class="qslot"><kbd>5</kbd><span>IFAK</span><strong id="q-medkits">0</strong></div>
+        <div class="qslot"><kbd>6</kbd><span>STIM</span><strong id="q-stims">0</strong></div>
+        <div class="qslot"><kbd>G</kbd><span>FRAG</span><strong id="q-grenades">0</strong></div>
+      </div>
+    </section>
+
+    <!-- Bottom Right: Weapon, Ammo, Flashlight & Katana -->
+    <section class="hud-bottom-right" aria-label="Weapon readout">
+      <div class="weapon-panel">
+        <div class="weapon-header">
+          <span id="hud-weapon-name" class="weapon-name">M4A1-S PHANTOM</span>
+          <span id="hud-weapon-caliber" class="weapon-caliber">5.56×45mm</span>
+        </div>
+        <div class="ammo-readout">
+          <strong id="hud-mag-ammo" class="ammo-mag">30</strong>
+          <span class="ammo-sep">/</span>
+          <span id="hud-reserve-ammo" class="ammo-res">180</span>
+        </div>
+        <div id="hud-reload-wrap" class="reload-track" hidden>
+          <div id="hud-reload-bar" class="progress-fill progress-fill--amber"></div>
+        </div>
+        <div class="weapon-toggles">
+          <span id="hud-light-pill" class="key-pill is-on"><kbd>F</kbd> LIGHT ON</span>
+          <span class="key-pill"><kbd>Q</kbd> SWAP</span>
+          <span class="key-pill key-pill--crimson"><kbd>V</kbd> KATANA</span>
+          <span class="key-pill"><kbd>R</kbd> RELOAD</span>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <!-- NATIVE MODAL DIALOGS (Modern Web Guidance compliant) -->
+  <dialog id="dialog-loot" class="tac-dialog tac-dialog--wide" closedby="any" aria-labelledby="loot-dialog-title">
+    <div class="dialog-header">
+      <h1 id="loot-dialog-title">SEARCHING CONTAINER</h1>
+      <div class="dialog-header-actions">
+        <button type="button" id="btn-loot-all" class="btn btn--primary">LOOT ALL [SPACE]</button>
+        <form method="dialog">
+          <button type="submit" value="close" class="btn btn--ghost">CLOSE [ESC]</button>
+        </form>
+      </div>
+    </div>
+    <div id="loot-dialog-body" class="loot-split"></div>
+  </dialog>
+
+  <dialog id="dialog-lore" class="tac-dialog" closedby="any" aria-labelledby="lore-dialog-title">
+    <div class="dialog-header">
+      <h1 id="lore-dialog-title">DECRYPTED SECTOR INTEL</h1>
+      <form method="dialog">
+        <button type="submit" value="close" class="btn btn--ghost" autofocus>CLOSE</button>
+      </form>
+    </div>
+    <div id="lore-dialog-body" class="lore-body"></div>
+  </dialog>
+
+  <dialog id="dialog-settings" class="tac-dialog" closedby="any" aria-labelledby="settings-dialog-title">
+    <div class="dialog-header">
+      <h1 id="settings-dialog-title">TACTICAL SYSTEM SETTINGS</h1>
+      <form method="dialog">
+        <button type="submit" value="close" class="btn btn--ghost" autofocus>RESUME / CLOSE</button>
+      </form>
+    </div>
+    <div id="settings-dialog-body" class="settings-body"></div>
+  </dialog>
+
+  <dialog id="dialog-debrief" class="tac-dialog tac-dialog--wide" closedby="none" aria-labelledby="debrief-dialog-title">
+    <div class="dialog-header">
+      <h1 id="debrief-dialog-title">RAID DEBRIEF</h1>
+    </div>
+    <div id="debrief-dialog-body" class="debrief-body"></div>
+  </dialog>
+
+  <script type="module" src="/src/main.ts"></script>
+</body>
+</html>

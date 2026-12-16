@@ -1,0 +1,20 @@
+# Dependencies & build output
+node_modules/
+dist/
+*.local
+
+# Logs
+logs/
+*.log
+npm-debug.log*
+
+# Editor & OS metadata
+.DS_Store
+.vscode/*
+!.vscode/extensions.json
+.idea/
+*.suo
+*.ntvs*
+*.njsproj
+*.sln
+*.sw?
