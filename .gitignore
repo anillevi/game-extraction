@@ -1,20 +1,16 @@
-# Dependencies & build output
-node_modules/
-dist/
-*.local
+# Swift Package Manager & Xcode
+.build/
+.swiftpm/
+*.xcodeproj/
+*.xcworkspace/
+DerivedData/
 
-# Logs
-logs/
+# Packaged macOS app output & local logs
+build/
+*.dmg
 *.log
-npm-debug.log*
 
-# Editor & OS metadata
+# OS & editor metadata
 .DS_Store
-.vscode/*
-!.vscode/extensions.json
+.vscode/
 .idea/
-*.suo
-*.ntvs*
-*.njsproj
-*.sln
-*.sw?
