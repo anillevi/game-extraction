@@ -2,7 +2,7 @@ import DeadlineCore
 import SwiftUI
 
 struct RootContentView: View {
-    let controller: AppController
+    @ObservedObject var controller: AppController
 
     var body: some View {
         ZStack {
@@ -25,7 +25,7 @@ struct RootContentView: View {
 
             // Nano Banana 3 Stylistic Graphic-Novel Transitional Plate Overlay
             if let plate = controller.activeTransition {
-                TransitionPlateView(kind: plate) {
+                TransitionPlateView(kind: plate, startedAt: controller.transitionStartedAt) {
                     controller.dismissTransitionNow()
                 }
                 .zIndex(50)

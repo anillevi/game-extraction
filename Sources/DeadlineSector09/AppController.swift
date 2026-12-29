@@ -1,7 +1,7 @@
 import AppKit
+import Combine
 import DeadlineCore
 import Foundation
-import Observation
 import SwiftUI
 
 public enum HubTab: String, CaseIterable {
@@ -21,23 +21,23 @@ public enum ActiveModal: Equatable {
 }
 
 @MainActor
-@Observable
-public final class AppController {
+public final class AppController: ObservableObject {
     public let store: ProfileStore
     public let audio: SpatialAudioEngine
     public let input: NativeInputManager
     public let simulation: CombatSimulation
     public let renderer: MetalRenderer
 
-    public var profile: PlayerProfile
-    public var inRaid = false
-    public var activeTab: HubTab = .loadout
-    public var activeModal: ActiveModal = .none
-    public var hud: RaidHudSnapshot
-    public var killFeed: [KillFeedMessage] = []
-    public var activeTransition: TransitionPlateKind? = nil
-    public var lastSummary: RaidSummary? = nil
-    public var revision = 0
+    @Published public var profile: PlayerProfile
+    @Published public var inRaid = false
+    @Published public var activeTab: HubTab = .loadout
+    @Published public var activeModal: ActiveModal = .none
+    @Published public var hud: RaidHudSnapshot
+    @Published public var killFeed: [KillFeedMessage] = []
+    @Published public var activeTransition: TransitionPlateKind? = nil
+    @Published public var transitionStartedAt: TimeInterval = 0
+    @Published public var lastSummary: RaidSummary? = nil
+    @Published public var revision = 0
 
     private var transitionDismissTask: Task<Void, Never>?
 
@@ -161,6 +161,7 @@ public final class AppController {
 
     public func showTransitionPlate(_ kind: TransitionPlateKind, duration: Double) {
         transitionDismissTask?.cancel()
+        transitionStartedAt = Date().timeIntervalSinceReferenceDate
         withAnimation(.easeOut(duration: 0.22)) {
             activeTransition = kind
         }

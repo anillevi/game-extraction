@@ -2,7 +2,7 @@ import DeadlineCore
 import SwiftUI
 
 struct RaidHUDView: View {
-    let controller: AppController
+    @ObservedObject var controller: AppController
 
     var body: some View {
         let h = controller.hud

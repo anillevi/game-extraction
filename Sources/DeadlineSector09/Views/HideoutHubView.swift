@@ -2,7 +2,7 @@ import DeadlineCore
 import SwiftUI
 
 struct HideoutHubView: View {
-    let controller: AppController
+    @ObservedObject var controller: AppController
 
     var body: some View {
         let _ = controller.revision
